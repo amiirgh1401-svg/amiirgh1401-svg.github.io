@@ -428,20 +428,23 @@
     }
   }
 
-  /* ---------- gentle piano (synthesized with Web Audio, starts on box open) ---------- */
+  /* ---------- melancholic plucked-string theme, in the spirit of a lone-guitar
+       film theme (synthesized with Web Audio, starts on box open) ---------- */
   var musicBtn = document.getElementById("musicBtn");
   var actx = null, master = null, schedTimer = null, musicOn = false;
   var step = 0, nextTime = 0;
-  var BEAT = 60 / 68;            /* slow, calm tempo */
+  var BEAT = 60 / 56;            /* very slow, sparse tempo */
   var STEP = BEAT / 2;           /* eighth notes */
-  /* 4-bar loop: C – Am – F – G. tones = [bass, root, third, fifth] as MIDI notes */
+  /* 4-bar loop in E minor: Em – C – G – D, the somber progression of the theme.
+     tones = [bass, root, third, fifth] as MIDI notes; the melody is left
+     deliberately sparse, with long silences between the phrases. */
   var BARS = [
-    { tones: [48, 60, 64, 67], melody: [76, null, 74, null, 72, null, 74, null] },
-    { tones: [45, 57, 60, 64], melody: [72, null, 71, null, 69, null, 71, null] },
-    { tones: [41, 53, 57, 60], melody: [69, null, 72, null, 74, null, 72, null] },
-    { tones: [43, 55, 59, 62], melody: [74, null, 71, null, 67, null, 72, null] }
+    { tones: [40, 52, 55, 59], melody: [71, null, null, 69, null, 67, null, null] },
+    { tones: [36, 48, 52, 55], melody: [64, null, null, null, 67, null, 64, null] },
+    { tones: [43, 55, 59, 62], melody: [71, null, null, 74, null, 71, null, null] },
+    { tones: [38, 50, 54, 57], melody: [69, null, 66, null, 64, null, null, null] }
   ];
-  var ARP = [1, 2, 3, 2, 1, 2, 3, 2];
+  var ARP = [1, 2, 3, 2, 3, 1, 2, 1];
   function freq(midi){ return 440 * Math.pow(2, (midi - 69) / 12); }
   function buildAudio(){
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -453,46 +456,67 @@
     master.gain.value = 0.55;
     /* small generated room reverb for warmth */
     var conv = actx.createConvolver();
-    var len = Math.floor(actx.sampleRate * 1.6);
+    var len = Math.floor(actx.sampleRate * 2.4);
     var ir = actx.createBuffer(2, len, actx.sampleRate);
     for (var ch = 0; ch < 2; ch++) {
       var d = ir.getChannelData(ch);
       for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
     }
     conv.buffer = ir;
-    var wet = actx.createGain(); wet.gain.value = 0.22;
+    var wet = actx.createGain(); wet.gain.value = 0.3;
     master.connect(comp);
     master.connect(conv); conv.connect(wet); wet.connect(comp);
     comp.connect(actx.destination);
     return true;
   }
-  function pianoNote(midi, when, vel, dur){
+  function pluckNote(midi, when, vel, dur){
+    /* nylon-string pluck: bright attack that dulls quickly, like a
+       fingerpicked guitar string left to ring out */
     var f = freq(midi);
     var g = actx.createGain();
+    var lp = actx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.Q.value = 0.6;
+    lp.frequency.setValueAtTime(Math.min(5200, f * 14), when);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(420, f * 1.6), when + dur * 0.55);
+    lp.connect(g);
     g.connect(master);
     g.gain.setValueAtTime(0, when);
-    g.gain.linearRampToValueAtTime(vel, when + 0.006);
-    g.gain.exponentialRampToValueAtTime(vel * 0.32, when + dur * 0.45);
+    g.gain.linearRampToValueAtTime(vel, when + 0.004);
+    g.gain.exponentialRampToValueAtTime(vel * 0.38, when + dur * 0.35);
     g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-    var partials = [[1, 1], [2, 0.42], [3, 0.16], [4, 0.06]];
+    var partials = [[1, 1, "triangle"], [2, 0.5, "sine"], [3, 0.22, "sine"], [4, 0.09, "sine"], [5.98, 0.05, "sine"]];
     for (var i = 0; i < partials.length; i++) {
       var o = actx.createOscillator();
-      o.type = "sine";
+      o.type = partials[i][2];
       o.frequency.value = f * partials[i][0];
       var og = actx.createGain();
       og.gain.value = partials[i][1];
-      o.connect(og); og.connect(g);
+      o.connect(og); og.connect(lp);
       o.start(when); o.stop(when + dur + 0.05);
     }
+    /* faint pick noise at the attack */
+    var nb = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.03), actx.sampleRate);
+    var nd = nb.getChannelData(0);
+    for (var n = 0; n < nd.length; n++) nd[n] = (Math.random() * 2 - 1) * (1 - n / nd.length);
+    var ns = actx.createBufferSource();
+    ns.buffer = nb;
+    var nf = actx.createBiquadFilter();
+    nf.type = "bandpass"; nf.frequency.value = 2400; nf.Q.value = 0.8;
+    var ng = actx.createGain();
+    ng.gain.value = vel * 0.16;
+    ns.connect(nf); nf.connect(ng); ng.connect(master);
+    ns.start(when);
   }
   function scheduleStep(s, when){
     var bar = BARS[Math.floor(s / 8) % 4];
     var st = s % 8;
-    if (st === 0) pianoNote(bar.tones[0], when, 0.30, 2.6);
-    if (st === 4) pianoNote(bar.tones[0] + 7, when, 0.20, 2.0);
-    pianoNote(bar.tones[ARP[st]], when, 0.13 + Math.random() * 0.03, 1.9);
+    if (st === 0) pluckNote(bar.tones[0], when, 0.34, 3.4);
+    if (st === 4) pluckNote(bar.tones[0] + 7, when, 0.20, 2.6);
+    /* fingerpicked arpeggio, slightly uneven like a real hand */
+    pluckNote(bar.tones[ARP[st]], when + (st % 2 ? 0.012 : 0), 0.14 + Math.random() * 0.03, 2.4);
     var m = bar.melody[st];
-    if (m !== null && m !== undefined) pianoNote(m, when, 0.34, 2.4);
+    if (m !== null && m !== undefined) pluckNote(m, when, 0.36, 3.2);
   }
   function scheduler(){
     while (nextTime < actx.currentTime + 0.6) {
