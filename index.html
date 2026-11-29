@@ -139,6 +139,18 @@
   .love-note.show{opacity:1; transform:translateY(0) scale(1)}
   .again-note{font-size:.9rem; color:var(--muted); font-weight:500; margin-top:6px; opacity:0; transition:opacity .6s ease .3s}
   .again-note.show{opacity:1}
+  .music-btn{
+    margin-top:16px; font-family:inherit; font-size:.95rem; font-weight:700; cursor:pointer;
+    color:var(--red-deep); background:var(--card); border:1.5px solid var(--gold); border-radius:999px;
+    padding:9px 22px; box-shadow:0 6px 16px rgba(160,20,45,.14);
+    opacity:0; transform:translateY(10px); transition:opacity .6s ease .5s, transform .6s ease .5s, background .25s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  @media (prefers-color-scheme: dark){ .music-btn{color:#ff8fa3} }
+  .music-btn.show{opacity:1; transform:translateY(0)}
+  .music-btn:hover{background:rgba(200,16,46,.07)}
+  .music-btn:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  .music-btn:active{transform:scale(.97)}
 
   footer{position:relative; z-index:2; text-align:center; padding:44px 16px 30px; color:var(--muted); font-size:.98rem; font-weight:500}
   footer .sig{font-size:1.02rem}
@@ -219,6 +231,7 @@
 
     <p class="love-note" id="loveNote">ننه، همیشه سلامت و خندون باشی ❤️<br>الهی همیشه سایه‌ات بالای سر بچه‌هات باشه و دلت از خوشحالی پر باشه<br>روزت مبارک 🌹</p>
     <p class="again-note" id="againNote">برای یه بارون گل دیگه، دوباره روی جعبه ضربه بزن 🌹</p>
+    <button class="music-btn" id="musicBtn" type="button" aria-pressed="true" hidden>🎵 توقف آهنگ</button>
   </section>
 </main>
 
@@ -415,6 +428,102 @@
     }
   }
 
+  /* ---------- gentle piano (synthesized with Web Audio, starts on box open) ---------- */
+  var musicBtn = document.getElementById("musicBtn");
+  var actx = null, master = null, schedTimer = null, musicOn = false;
+  var step = 0, nextTime = 0;
+  var BEAT = 60 / 68;            /* slow, calm tempo */
+  var STEP = BEAT / 2;           /* eighth notes */
+  /* 4-bar loop: C – Am – F – G. tones = [bass, root, third, fifth] as MIDI notes */
+  var BARS = [
+    { tones: [48, 60, 64, 67], melody: [76, null, 74, null, 72, null, 74, null] },
+    { tones: [45, 57, 60, 64], melody: [72, null, 71, null, 69, null, 71, null] },
+    { tones: [41, 53, 57, 60], melody: [69, null, 72, null, 74, null, 72, null] },
+    { tones: [43, 55, 59, 62], melody: [74, null, 71, null, 67, null, 72, null] }
+  ];
+  var ARP = [1, 2, 3, 2, 1, 2, 3, 2];
+  function freq(midi){ return 440 * Math.pow(2, (midi - 69) / 12); }
+  function buildAudio(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    actx = new AC();
+    var comp = actx.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.ratio.value = 4;
+    master = actx.createGain();
+    master.gain.value = 0.55;
+    /* small generated room reverb for warmth */
+    var conv = actx.createConvolver();
+    var len = Math.floor(actx.sampleRate * 1.6);
+    var ir = actx.createBuffer(2, len, actx.sampleRate);
+    for (var ch = 0; ch < 2; ch++) {
+      var d = ir.getChannelData(ch);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+    conv.buffer = ir;
+    var wet = actx.createGain(); wet.gain.value = 0.22;
+    master.connect(comp);
+    master.connect(conv); conv.connect(wet); wet.connect(comp);
+    comp.connect(actx.destination);
+    return true;
+  }
+  function pianoNote(midi, when, vel, dur){
+    var f = freq(midi);
+    var g = actx.createGain();
+    g.connect(master);
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(vel, when + 0.006);
+    g.gain.exponentialRampToValueAtTime(vel * 0.32, when + dur * 0.45);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    var partials = [[1, 1], [2, 0.42], [3, 0.16], [4, 0.06]];
+    for (var i = 0; i < partials.length; i++) {
+      var o = actx.createOscillator();
+      o.type = "sine";
+      o.frequency.value = f * partials[i][0];
+      var og = actx.createGain();
+      og.gain.value = partials[i][1];
+      o.connect(og); og.connect(g);
+      o.start(when); o.stop(when + dur + 0.05);
+    }
+  }
+  function scheduleStep(s, when){
+    var bar = BARS[Math.floor(s / 8) % 4];
+    var st = s % 8;
+    if (st === 0) pianoNote(bar.tones[0], when, 0.30, 2.6);
+    if (st === 4) pianoNote(bar.tones[0] + 7, when, 0.20, 2.0);
+    pianoNote(bar.tones[ARP[st]], when, 0.13 + Math.random() * 0.03, 1.9);
+    var m = bar.melody[st];
+    if (m !== null && m !== undefined) pianoNote(m, when, 0.34, 2.4);
+  }
+  function scheduler(){
+    while (nextTime < actx.currentTime + 0.6) {
+      scheduleStep(step, nextTime);
+      nextTime += STEP;
+      step++;
+    }
+  }
+  function startMusic(){
+    if (!actx && !buildAudio()) return;
+    if (actx.state === "suspended") actx.resume();
+    if (musicOn) return;
+    musicOn = true;
+    step = 0;
+    nextTime = actx.currentTime + 0.08;
+    scheduler();
+    schedTimer = setInterval(scheduler, 200);
+    musicBtn.textContent = "🎵 توقف آهنگ";
+    musicBtn.setAttribute("aria-pressed", "true");
+  }
+  function stopMusic(){
+    musicOn = false;
+    if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+    if (actx) actx.suspend();
+    musicBtn.textContent = "🎵 پخش آهنگ";
+    musicBtn.setAttribute("aria-pressed", "false");
+  }
+  musicBtn.addEventListener("click", function(){
+    if (musicOn) stopMusic(); else startMusic();
+  });
+
   btn.addEventListener("click", function(){
     if (!opened) {
       opened = true;
@@ -423,6 +532,9 @@
       label.textContent = "باز شد! 🌹";
       note.classList.add("show");
       again.classList.add("show");
+      musicBtn.hidden = false;
+      requestAnimationFrame(function(){ musicBtn.classList.add("show"); });
+      startMusic();
       setTimeout(function(){ note.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" }); }, 650);
     }
     burst();
