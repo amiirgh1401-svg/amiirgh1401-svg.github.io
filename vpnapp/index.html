@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEXORA | دانلود برنامه</title>
+<meta name="description" content="دانلود VEXORA — فیلترشکن سریع با کانفیگ و ساب، پینگ واقعی و چند اشتراک">
+<meta property="og:title" content="VEXORA VPN">
+<meta property="og:description" content="دانلود آخرین نسخه VEXORA با یک کلیک">
+<meta property="og:image" content="https://amir-panel.cv/vpnapp/logo.png">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; }
+  body {
+    font-family:'Vazirmatn', system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% 110%, #2a145e 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% -10%, #3b1a7a 0%, transparent 55%),
+      linear-gradient(180deg, #02030a 0%, #07051a 45%, #0d0826 100%);
+    color:#eef2ff;
+    overflow-x:hidden;
+    display:flex; align-items:center; justify-content:center;
+    min-height:100dvh;
+    position:relative;
+    padding:28px 16px;
+  }
+  .milkyway {
+    position:fixed; z-index:0; pointer-events:none;
+    width:160vmax; height:52vmax;
+    left:50%; top:44%;
+    transform:translate(-50%,-50%) rotate(-24deg);
+    background:
+      radial-gradient(ellipse 50% 16% at 50% 50%, rgba(200,180,255,.20), transparent 70%),
+      radial-gradient(ellipse 38% 11% at 42% 52%, rgba(255,214,240,.13), transparent 70%),
+      radial-gradient(ellipse 30% 9%  at 62% 46%, rgba(160,140,255,.14), transparent 70%),
+      radial-gradient(ellipse 55% 22% at 50% 50%, rgba(124,58,237,.12), transparent 75%);
+    filter:blur(28px);
+    animation:galaxyDrift 60s ease-in-out infinite alternate;
+  }
+  @keyframes galaxyDrift {
+    from { transform:translate(-52%,-50%) rotate(-24deg) scale(1); }
+    to   { transform:translate(-48%,-52%) rotate(-21deg) scale(1.06); }
+  }
+  .nebula { position:fixed; z-index:0; border-radius:50%; pointer-events:none; filter:blur(80px); }
+  .n1 { width:44vmax; height:44vmax; left:-16vmax; top:-16vmax;
+        background:radial-gradient(circle, rgba(124,58,237,.38), transparent 68%);
+        animation:neb 38s ease-in-out infinite alternate; }
+  .n2 { width:38vmax; height:38vmax; right:-14vmax; bottom:-14vmax;
+        background:radial-gradient(circle, rgba(56,89,199,.30), transparent 68%);
+        animation:neb 46s ease-in-out infinite alternate-reverse; }
+  @keyframes neb { from{transform:translate(0,0)} to{transform:translate(6vmax,4vmax)} }
+  .veil { position:fixed; inset:0; z-index:2; pointer-events:none;
+          background:radial-gradient(ellipse at center, transparent 42%, rgba(1,2,8,.66) 100%); }
+  canvas#sky { position:fixed; inset:0; z-index:1; pointer-events:none; }
+
+  .scene { position:relative; z-index:3; perspective:1100px; width:100%; display:flex; justify-content:center; }
+  .card {
+    position:relative;
+    width:min(94vw, 430px);
+    padding:42px 30px 34px;
+    text-align:center;
+    border-radius:30px;
+    background:linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    border:1px solid rgba(167,139,250,.35);
+    box-shadow:0 24px 70px rgba(0,0,0,.55), 0 0 60px rgba(124,58,237,.25), inset 0 1px 0 rgba(255,255,255,.18);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    transition:transform .25s ease;
+    transform-style:preserve-3d;
+  }
+  .logo-wrap { position:relative; width:128px; height:128px; margin:0 auto 8px; }
+  .logo-wrap::before, .logo-wrap::after {
+    content:""; position:absolute; inset:-14px; border-radius:34px;
+    border:1px solid rgba(167,139,250,.45);
+    animation:pulse 2.6s ease-out infinite;
+  }
+  .logo-wrap::after { animation-delay:1.3s; }
+  @keyframes pulse {
+    0% { transform:scale(.92); opacity:.9; }
+    100% { transform:scale(1.22); opacity:0; }
+  }
+  .logo {
+    width:128px; height:128px; border-radius:30px; display:block;
+    box-shadow:0 14px 44px rgba(124,58,237,.55);
+    animation:floaty 4.5s ease-in-out infinite;
+  }
+  @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  h1 {
+    font-family:'Orbitron','Vazirmatn',sans-serif;
+    font-size:40px; font-weight:800; letter-spacing:4px; direction:ltr;
+    background:linear-gradient(90deg,#fff,#c4b5fd 55%,#8b5cf6);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    margin-top:10px;
+  }
+  .tagline { color:#c9d2f5; font-size:16px; margin-top:6px; font-weight:300; }
+  .version {
+    display:inline-block; margin-top:14px; padding:4px 14px; border-radius:999px;
+    background:rgba(124,58,237,.22); border:1px solid rgba(167,139,250,.5);
+    color:#ddd6fe; font-size:13px; font-weight:600;
+  }
+  .features { list-style:none; margin:24px 4px 6px; text-align:right; }
+  .features li {
+    display:flex; align-items:center; gap:10px;
+    padding:10px 14px; margin-bottom:9px; border-radius:16px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09);
+    font-size:15px; color:#e6eaff;
+  }
+  .features .ic {
+    flex:0 0 auto; width:30px; height:30px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(140deg,#7c3aed,#4f46e5);
+    box-shadow:0 4px 14px rgba(124,58,237,.5);
+  }
+  .features svg { width:17px; height:17px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .dl {
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    margin-top:22px; padding:17px 20px; border-radius:20px;
+    background:linear-gradient(90deg,#7c3aed,#9333ea 55%,#4f46e5);
+    color:#fff; text-decoration:none; font-size:20px; font-weight:800;
+    box-shadow:0 14px 38px rgba(124,58,237,.55), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .dl:hover, .dl:active { transform:translateY(-2px) scale(1.01); box-shadow:0 20px 48px rgba(124,58,237,.7), inset 0 1px 0 rgba(255,255,255,.35); }
+  .dl svg { width:24px; height:24px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .meta { margin-top:12px; color:#9aa7d4; font-size:13px; }
+  .links { margin-top:22px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+  .links a {
+    display:inline-flex; align-items:center; gap:7px;
+    padding:9px 16px; border-radius:999px; text-decoration:none;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);
+    color:#dbe4ff; font-size:14px; font-weight:600;
+    transition:background .15s ease;
+  }
+  .links a:hover { background:rgba(255,255,255,.13); }
+  .links svg { width:16px; height:16px; fill:#7dd3fc; }
+  .foot { margin-top:24px; color:#6f7cab; font-size:12px; direction:ltr; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<div class="milkyway"></div>
+<div class="nebula n1"></div>
+<div class="nebula n2"></div>
+<canvas id="sky"></canvas>
+<div class="veil"></div>
+
+<div class="scene">
+  <main class="card" id="card">
+    <div class="logo-wrap"><img class="logo" src="logo.png" alt="VEXORA"></div>
+    <h1>VEXORA</h1>
+    <p class="tagline">فیلترشکن سریع، امن و هوشمند</p>
+    <span class="version">نسخه 1.12 &nbsp;•&nbsp; آخرین نسخه</span>
+
+    <ul class="features">
+      <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>کانفیگ و ساب‌لینک — فقط بچسبون و وصل شو</li>
+      <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 17a9 9 0 1 1 18 0"/><path d="M12 17l4.5-6"/><circle cx="12" cy="17" r="1.4"/></svg></span>پینگ واقعی از داخل هسته، بهترین سرور اول</li>
+      <li><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg></span>چند اشتراک هم‌زمان با کشوی جدا برای هر ساب</li>
+      <li><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="#fff" stroke="none"/></svg></span>تم‌های مختلف و ظاهر دلخواه</li>
+    </ul>
+
+    <a class="dl" href="vexora.apk" download>
+      <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+      دانلود VEXORA
+    </a>
+    <p class="meta">اندروید ۷ به بالا &nbsp;•&nbsp; حدود ۲۵ مگابایت &nbsp;•&nbsp; نصب مستقیم</p>
+
+    <div class="links">
+      <a href="https://t.me/VEXORAV_PN" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M21.9 4.6 18.8 19.3c-.2 1-.8 1.2-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7L18 7.1c.4-.3-.1-.5-.6-.2L6.9 13.4 2.4 12c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.6.2 1.7.8z"/></svg>
+        کانال تلگرام
+      </a>
+      <a href="../">صفحه اصلی</a>
+    </div>
+
+    <p class="foot">amir-panel.cv/vpnapp</p>
+  </main>
+</div>
+
+<script>
+  // Twinkling coloured stars + periodic shooting stars (same sky as homepage)
+  const c = document.getElementById('sky'), ctx = c.getContext('2d');
+  let W, H, stars = [], meteors = [];
+  const COLORS = ['#ffffff','#c4b5fd','#93c5fd','#fbcfe8','#a5f3fc','#fde68a'];
+  function resize() {
+    W = c.width = innerWidth; H = c.height = innerHeight;
+    const n = Math.min(260, Math.floor(W * H / 6500));
+    stars = Array.from({length:n}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.5 + .3,
+      col: COLORS[Math.floor(Math.random()*COLORS.length)],
+      ph: Math.random()*Math.PI*2, sp: .4 + Math.random()*1.4,
+      drift: (Math.random()-.5)*.05
+    }));
+  }
+  addEventListener('resize', resize); resize();
+  function spawnMeteor() {
+    meteors.push({
+      x: Math.random()*W*.8 + W*.1, y: Math.random()*H*.35,
+      vx: -(6 + Math.random()*5), vy: 3.5 + Math.random()*2.5, life: 1
+    });
+    setTimeout(spawnMeteor, 3500 + Math.random()*6000);
+  }
+  setTimeout(spawnMeteor, 1600);
+  let t = 0;
+  (function draw() {
+    t += .016;
+    ctx.clearRect(0,0,W,H);
+    for (const s of stars) {
+      s.x += s.drift; if (s.x < 0) s.x = W; if (s.x > W) s.x = 0;
+      const a = .35 + .65 * Math.abs(Math.sin(t*s.sp + s.ph));
+      ctx.globalAlpha = a; ctx.fillStyle = s.col;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    meteors = meteors.filter(m => m.life > 0);
+    for (const m of meteors) {
+      m.x += m.vx; m.y += m.vy; m.life -= .014;
+      const g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx*14, m.y - m.vy*14);
+      g.addColorStop(0, 'rgba(255,255,255,' + (.95*m.life) + ')');
+      g.addColorStop(.3, 'rgba(196,181,253,' + (.55*m.life) + ')');
+      g.addColorStop(1, 'rgba(196,181,253,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(m.x, m.y);
+      ctx.lineTo(m.x - m.vx*14, m.y - m.vy*14); ctx.stroke();
+    }
+    requestAnimationFrame(draw);
+  })();
+
+  // Gentle 3D tilt
+  const card = document.getElementById('card');
+  addEventListener('pointermove', e => {
+    const x = (e.clientX / innerWidth - .5), y = (e.clientY / innerHeight - .5);
+    card.style.transform = 'rotateY(' + (x*7) + 'deg) rotateX(' + (-y*7) + 'deg)';
+  });
+</script>
+</body>
+</html>
