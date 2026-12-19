@@ -27,21 +27,21 @@
     position:relative;
     padding:22px 14px;
   }
-  canvas#sky { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:1; pointer-events:none; }
-  .veil { position:fixed; inset:0; z-index:2; pointer-events:none; background:radial-gradient(ellipse at center, transparent 55%, rgba(1,4,8,.45) 100%); }
+  canvas#sky, canvas#bolt { position:fixed; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
+  canvas#sky { z-index:1; }
+  canvas#bolt { z-index:2; }
+  .veil { position:fixed; inset:0; z-index:3; pointer-events:none; background:radial-gradient(ellipse at center, transparent 55%, rgba(1,4,8,.45) 100%); }
 
-  .scene { position:relative; z-index:3; perspective:1100px; width:100%; display:flex; justify-content:center; }
+  .scene { position:relative; z-index:4; perspective:1100px; width:100%; display:flex; justify-content:center; }
   .card {
     position:relative;
     width:min(88vw, 378px);
     padding:30px 22px 26px;
     text-align:center;
     border-radius:26px;
-    background:linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    background:linear-gradient(160deg, rgba(14,38,44,.88), rgba(7,22,28,.86));
     border:1px solid rgba(45,230,180,.35);
     box-shadow:0 24px 70px rgba(0,0,0,.55), 0 0 60px rgba(0,200,160,.25), inset 0 1px 0 rgba(255,255,255,.18);
-    backdrop-filter:blur(16px);
-    -webkit-backdrop-filter:blur(16px);
     transition:transform .25s ease;
     transform-style:preserve-3d;
   }
@@ -115,6 +115,7 @@
 </head>
 <body>
 <canvas id="sky"></canvas>
+<canvas id="bolt"></canvas>
 <div class="veil"></div>
 
 <div class="scene">
@@ -150,121 +151,101 @@
 </div>
 
 <script>
-  // Storm sky: soft clouds, light rain, lightning. The CSS gradient underneath
-  // is a finished stormy sky on its own, so the page never looks broken.
-  const c = document.getElementById('sky'), ctx = c.getContext('2d');
+  // Calm storm sky, drawn once, plus one lightning strike every few seconds.
+  // Between strikes nothing animates at all: no rain, no moving clouds, and
+  // no animation loop, so the page costs the phone nothing while it sits there.
+  const sky = document.getElementById('sky'), sg = sky.getContext('2d');
+  const bc = document.getElementById('bolt'), bg = bc.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, drops = [], clouds = [], bolts = [], flashX = 0;
-  function cloudSprite(w, h) {
-    // Puffs stay well inside the sprite, so nothing gets clipped into a hard edge
-    const pad = h * .6, o = document.createElement('canvas');
-    o.width = w + pad*2; o.height = h + pad*2;
-    const g = o.getContext('2d');
-    for (let i = 0; i < 30; i++) {
-      const x = pad + w*(.12 + Math.random()*.76), y = pad + h*(.3 + Math.random()*.4);
-      const r = h*(.22 + Math.random()*.28);
-      const rg = g.createRadialGradient(x,y,0,x,y,r);
-      rg.addColorStop(0, 'rgba(38,66,78,.34)');
-      rg.addColorStop(.6, 'rgba(24,48,60,.16)');
-      rg.addColorStop(1, 'rgba(24,48,60,0)');
-      g.fillStyle = rg; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  const DPR = Math.min(1.25, devicePixelRatio || 1);
+  let W = 0, H = 0, timer = 0, raf = 0;
+
+  function paintSky() {
+    // Clouds painted straight onto the static canvas, once per size.
+    sg.clearRect(0, 0, W, H);
+    for (let i = 0; i < 7; i++) {
+      const cw = 260 + Math.random()*300, ch = cw*.34;
+      const cx = Math.random()*W, cy = -ch*.35 + Math.random()*H*.16;
+      for (let j = 0; j < 22; j++) {
+        const x = cx + (Math.random()-.5)*cw*.8, y = cy + (Math.random()-.5)*ch*.5;
+        const r = ch*(.22 + Math.random()*.3);
+        const g = sg.createRadialGradient(x,y,0,x,y,r);
+        g.addColorStop(0, 'rgba(38,66,78,.30)');
+        g.addColorStop(.6, 'rgba(24,48,60,.14)');
+        g.addColorStop(1, 'rgba(24,48,60,0)');
+        sg.fillStyle = g; sg.beginPath(); sg.arc(x,y,r,0,7); sg.fill();
+      }
     }
-    return o;
   }
   function resize(force) {
     const w = innerWidth, h = innerHeight;
-    // Phones fire resize when the URL bar hides; rebuilding the whole sky for
-    // that made clouds jump, so small height-only changes are ignored.
     if (!force && w === W && Math.abs(h - H) < 140) return;
     W = w; H = h;
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.min(110, Math.floor(W/6));
-    drops = Array.from({length:n}, () => ({
-      x: Math.random()*(W+160)-80, y: Math.random()*H,
-      l: 9 + Math.random()*13, v: 8 + Math.random()*8, o: .06 + Math.random()*.18
-    }));
-    clouds = [];
-    for (let i = 0; i < 6; i++) {
-      const cw = 300 + Math.random()*340, ch = cw*.34;
-      const img = cloudSprite(cw, ch);
-      clouds.push({img, x: Math.random()*(W+cw)-cw/2,
-        y: -ch*.9 + Math.random()*H*.14, w: img.width, h: img.height, v: .1 + Math.random()*.22});
+    for (const [c,g] of [[sky,sg],[bc,bg]]) {
+      c.width = Math.round(W*DPR); c.height = Math.round(H*DPR);
+      g.setTransform(DPR,0,0,DPR,0,0);
     }
+    paintSky();
   }
-  addEventListener('resize', () => resize(false)); resize(true);
+  let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => resize(false), 200); });
+  resize(true);
+
   function makeBolt(x, y, len, spread, depth) {
     const pts = [[x,y]]; let cx = x, cy = y;
-    const steps = 16 + Math.floor(Math.random()*8);
+    const steps = 14 + Math.floor(Math.random()*6);
     for (let i = 0; i < steps; i++) {
       cy += len/steps * (.75 + Math.random()*.5);
-      cx += (Math.random()-.5) * spread;
-      cx = Math.max(8, Math.min(W-8, cx));
+      cx = Math.max(8, Math.min(W-8, cx + (Math.random()-.5)*spread));
       pts.push([cx,cy]);
     }
     const branches = [];
     if (depth > 0) for (let i = 3; i < pts.length-2; i++)
-      if (Math.random() < .3)
-        branches.push(makeBolt(pts[i][0], pts[i][1], len*(.22+Math.random()*.26), spread*1.4, depth-1));
+      if (Math.random() < .25)
+        branches.push(makeBolt(pts[i][0], pts[i][1], len*(.2+Math.random()*.22), spread*1.3, depth-1));
     return {pts, branches};
   }
-  function drawBolt(b, a, width) {
-    ctx.beginPath();
-    b.pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1]));
-    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(90,220,205,' + (a*.35) + ')'; ctx.lineWidth = width*5; ctx.stroke();
-    ctx.strokeStyle = 'rgba(180,245,240,' + (a*.75) + ')'; ctx.lineWidth = width*2; ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,' + a + ')'; ctx.lineWidth = width; ctx.stroke();
-    for (const br of b.branches) drawBolt(br, a*.7, width*.6);
+  function drawBolt(b, width) {
+    bg.beginPath();
+    b.pts.forEach((p,i) => i ? bg.lineTo(p[0],p[1]) : bg.moveTo(p[0],p[1]));
+    bg.lineJoin = 'round'; bg.lineCap = 'round';
+    // Layered strokes instead of shadowBlur, which is very slow on phones
+    bg.strokeStyle = 'rgba(90,220,205,.30)'; bg.lineWidth = width*5; bg.stroke();
+    bg.strokeStyle = 'rgba(180,245,240,.70)'; bg.lineWidth = width*2; bg.stroke();
+    bg.strokeStyle = 'rgba(255,255,255,1)'; bg.lineWidth = width; bg.stroke();
+    for (const br of b.branches) drawBolt(br, width*.6);
+  }
+  function schedule(first) {
+    clearTimeout(timer);
+    timer = setTimeout(strike, first ? 2500 : 6000 + Math.random()*4000);
   }
   function strike() {
-    const x = W*(.12 + Math.random()*.76); flashX = x;
-    bolts.push({b: makeBolt(x, -6, H*(.5 + Math.random()*.35), Math.min(80, W*.22), 2),
-      t0: performance.now(), dur: 340 + Math.random()*280, seed: Math.random()*10});
-    if (Math.random() < .4)
-      setTimeout(() => { const x2 = W*(.12+Math.random()*.76); flashX = x2;
-        bolts.push({b: makeBolt(x2,-6,H*(.38+Math.random()*.3),Math.min(64,W*.18),2),
-          t0: performance.now(), dur: 260+Math.random()*200, seed: Math.random()*10}); }, 140+Math.random()*260);
-    setTimeout(strike, 2400 + Math.random()*4200);
+    if (document.hidden) { schedule(false); return; }
+    const x = W*(.12 + Math.random()*.76);
+    const bolt = makeBolt(x, -6, H*(.5 + Math.random()*.3), Math.min(72, W*.2), 2);
+    const glow = bg.createRadialGradient(x,0,0,x,0,Math.max(W,H)*.9);
+    glow.addColorStop(0,'rgba(200,250,245,.40)');
+    glow.addColorStop(.45,'rgba(100,215,205,.13)');
+    glow.addColorStop(1,'rgba(100,215,205,0)');
+    const t0 = performance.now(), dur = 420;
+    (function frame(now) {
+      const k = (now - t0) / dur;
+      bg.clearRect(0,0,W,H);
+      if (k >= 1) { raf = 0; schedule(false); return; }
+      // One strike, with a short natural flicker inside it
+      const a = Math.max(0, 1-k) * (Math.sin((now-t0)*.06) > -.4 ? 1 : .35);
+      bg.globalAlpha = a; bg.fillStyle = glow; bg.fillRect(0,0,W,H);
+      drawBolt(bolt, 2);
+      bg.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    })(t0);
   }
-  if (!reduced) setTimeout(strike, 500);
-  (function draw(now) {
-    ctx.clearRect(0,0,W,H);
-    for (const cl of clouds) {
-      ctx.drawImage(cl.img, cl.x, cl.y);
-      if (!reduced) cl.x += cl.v;
-      if (cl.x > W + 40) cl.x = -cl.w - 40;
-    }
-    ctx.lineWidth = 1; ctx.lineCap = 'round';
-    for (const d of drops) {
-      ctx.strokeStyle = 'rgba(170,225,220,' + d.o + ')';
-      ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l*.16, d.y + d.l); ctx.stroke();
-      if (!reduced) { d.y += d.v; d.x -= d.v*.16; }
-      if (d.y > H) { d.y = -20; d.x = Math.random()*(W+160); }
-    }
-    bolts = bolts.filter(o => now - o.t0 < o.dur);
-    let flash = 0;
-    const live = bolts.map(o => {
-      const k = (now - o.t0) / o.dur;
-      const flicker = Math.abs(Math.sin((now-o.t0)*.07 + o.seed)) > .2 ? 1 : .3;
-      const a = Math.max(0, 1-k) * flicker;
-      flash = Math.max(flash, a);
-      return {o, a};
+  if (!reduced) {
+    schedule(true);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { clearTimeout(timer); cancelAnimationFrame(raf); raf = 0; bg.clearRect(0,0,W,H); }
+      else if (!raf) schedule(false);
     });
-    if (flash > .01) {
-      const g = ctx.createRadialGradient(flashX, 0, 0, flashX, 0, Math.max(W,H)*.95);
-      g.addColorStop(0, 'rgba(200,250,245,' + (flash*.42) + ')');
-      g.addColorStop(.45, 'rgba(100,215,205,' + (flash*.14) + ')');
-      g.addColorStop(1, 'rgba(100,215,205,0)');
-      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
-    }
-    for (const {o,a} of live) if (a > .01) {
-      ctx.save(); ctx.shadowColor = 'rgba(120,240,220,.9)'; ctx.shadowBlur = 18;
-      drawBolt(o.b, a, 2); ctx.restore();
-    }
-    requestAnimationFrame(draw);
-  })(performance.now());
+  }
 
   // Gentle tilt, mouse only; on a phone it just got in the way
   if (matchMedia('(hover: hover)').matches) {
