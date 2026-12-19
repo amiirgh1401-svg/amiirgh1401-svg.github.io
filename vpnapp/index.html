@@ -294,7 +294,7 @@
       meta:'اندروید ۷ به بالا &nbsp;•&nbsp; حدود ۲۵ مگابایت &nbsp;•&nbsp; نصب مستقیم',
       tg:'کانال تلگرام', home:'صفحه اصلی',
       downloading:p=>'در حال دانلود… '+p+'٪', preparing:'در حال آماده‌سازی…',
-      done:'دانلود شد ✅', error:'خطا شد — دوباره بزن', again:'دانلود شروع نشد؟ اینجا بزن', verifying:'در حال بررسی فایل…' },
+      done:'دانلود شد ✅', started:'دانلود شروع شد — تو دانلودهای مرورگره ⬇️', error:'خطا شد — دوباره بزن', again:'دانلود شروع نشد؟ اینجا بزن', verifying:'در حال بررسی فایل…' },
     en: { dir:'ltr', lang:'en', title:'VEXORA | Download',
       tag:'A fast, secure and smart VPN',
       ver:'Version 1.64 &nbsp;•&nbsp; Latest',
@@ -306,7 +306,7 @@
       meta:'Android 7 and up &nbsp;•&nbsp; About 25 MB &nbsp;•&nbsp; Direct install',
       tg:'Telegram channel', home:'Home',
       downloading:p=>'Downloading… '+p+'%', preparing:'Preparing…',
-      done:'Downloaded ✅', error:'Something went wrong — tap again', again:"Download didn't start? Tap here", verifying:'Checking the file…' }
+      done:'Downloaded ✅', started:'Download started — check your browser downloads ⬇️', error:'Something went wrong — tap again', again:"Download didn't start? Tap here", verifying:'Checking the file…' }
   };
   let T = I18N.fa, dlBusy = false;
   function setLang(code) {
@@ -367,16 +367,41 @@
     return out;
   }
 
+
+  // Service worker streaming download: the tap navigates to dl/vexora-1.64.apk
+  // and sw.js streams the parts back as an attachment, so Chrome runs the
+  // download itself. The old path (fetch everything, then click a synthetic
+  // blob link long after the tap) silently did nothing on Android Chrome.
+  // NOTE for future releases: update this filename with the version label.
+  const DL_NAME = 'vexora-1.64.apk';
+  let swReady = null;
+  if ('serviceWorker' in navigator) {
+    swReady = navigator.serviceWorker.register('sw.js')
+      .then(() => navigator.serviceWorker.ready).catch(() => null);
+  }
+
   btn.addEventListener('click', async e => {
     e.preventDefault();
     if (dlBusy) return; dlBusy = true;
     again.style.display = 'none';
+    dlText.textContent = T.preparing;
     try {
+      if (swReady) {
+        await Promise.race([swReady, new Promise(r => setTimeout(r, 2500))]);
+        if (navigator.serviceWorker.controller) {
+          again.href = 'dl/' + DL_NAME; again.download = DL_NAME;
+          again.style.display = 'block';
+          dlText.textContent = T.started;
+          location.href = 'dl/' + DL_NAME;
+          setTimeout(() => { dlBusy = false; dlText.textContent = T.dl; }, 6000);
+          return;
+        }
+      }
       // version.json decides what the current release is, so a cached page
       // can't hand out an old or half-updated file.
       let meta = null;
       try { meta = JSON.parse(await fetchText('version.json?v=' + Date.now(), 2)); } catch (e) {}
-      const parts = (meta && meta.parts) || 23;
+      const parts = (meta && meta.parts) || 24;
       const prefix = (meta && meta.partPrefix) || 'vexora.apk.b64.';
       const tag = meta ? '?v=' + encodeURIComponent(meta.sha256 || meta.versionName || '') : '';
       const pieces = [];
@@ -405,8 +430,9 @@
       dlText.textContent = T.done;
     } catch (err) {
       dlText.textContent = T.error;
+      setTimeout(() => { dlText.textContent = T.dl; }, 9000);
     }
-    setTimeout(() => { dlBusy = false; dlText.textContent = T.dl; }, 3500);
+    setTimeout(() => { dlBusy = false; }, 3500);
   });
 </script>
 </body>
