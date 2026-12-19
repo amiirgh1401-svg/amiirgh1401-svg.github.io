@@ -25,44 +25,18 @@
     display:flex; align-items:center; justify-content:center;
     min-height:100dvh;
     position:relative;
-    padding:28px 16px;
+    padding:22px 14px;
   }
-  .milkyway {
-    position:fixed; z-index:0; pointer-events:none;
-    width:160vmax; height:52vmax;
-    left:50%; top:44%;
-    transform:translate(-50%,-50%) rotate(-24deg);
-    background:
-      radial-gradient(ellipse 50% 16% at 50% 50%, rgba(200,180,255,.20), transparent 70%),
-      radial-gradient(ellipse 38% 11% at 42% 52%, rgba(255,214,240,.13), transparent 70%),
-      radial-gradient(ellipse 30% 9%  at 62% 46%, rgba(160,140,255,.14), transparent 70%),
-      radial-gradient(ellipse 55% 22% at 50% 50%, rgba(0,200,160,.12), transparent 75%);
-    filter:blur(28px);
-    animation:galaxyDrift 60s ease-in-out infinite alternate;
-  }
-  @keyframes galaxyDrift {
-    from { transform:translate(-52%,-50%) rotate(-24deg) scale(1); }
-    to   { transform:translate(-48%,-52%) rotate(-21deg) scale(1.06); }
-  }
-  .nebula { position:fixed; z-index:0; border-radius:50%; pointer-events:none; filter:blur(80px); }
-  .n1 { width:44vmax; height:44vmax; left:-16vmax; top:-16vmax;
-        background:radial-gradient(circle, rgba(0,200,160,.38), transparent 68%);
-        animation:neb 38s ease-in-out infinite alternate; }
-  .n2 { width:38vmax; height:38vmax; right:-14vmax; bottom:-14vmax;
-        background:radial-gradient(circle, rgba(56,89,199,.30), transparent 68%);
-        animation:neb 46s ease-in-out infinite alternate-reverse; }
-  @keyframes neb { from{transform:translate(0,0)} to{transform:translate(6vmax,4vmax)} }
-  .veil { position:fixed; inset:0; z-index:2; pointer-events:none;
-          background:radial-gradient(ellipse at center, transparent 42%, rgba(1,2,8,.66) 100%); }
-  canvas#sky { position:fixed; inset:0; z-index:1; pointer-events:none; }
+  canvas#sky { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:1; pointer-events:none; }
+  .veil { position:fixed; inset:0; z-index:2; pointer-events:none; background:radial-gradient(ellipse at center, transparent 55%, rgba(1,4,8,.45) 100%); }
 
   .scene { position:relative; z-index:3; perspective:1100px; width:100%; display:flex; justify-content:center; }
   .card {
     position:relative;
-    width:min(94vw, 430px);
-    padding:42px 30px 34px;
+    width:min(88vw, 378px);
+    padding:30px 22px 26px;
     text-align:center;
-    border-radius:30px;
+    border-radius:26px;
     background:linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
     border:1px solid rgba(45,230,180,.35);
     box-shadow:0 24px 70px rgba(0,0,0,.55), 0 0 60px rgba(0,200,160,.25), inset 0 1px 0 rgba(255,255,255,.18);
@@ -71,9 +45,9 @@
     transition:transform .25s ease;
     transform-style:preserve-3d;
   }
-  .logo-wrap { position:relative; width:128px; height:128px; margin:0 auto 8px; }
+  .logo-wrap { position:relative; width:96px; height:96px; margin:0 auto 4px; }
   .logo-wrap::before, .logo-wrap::after {
-    content:""; position:absolute; inset:-14px; border-radius:34px;
+    content:""; position:absolute; inset:-11px; border-radius:28px;
     border:1px solid rgba(45,230,180,.45);
     animation:pulse 2.6s ease-out infinite;
   }
@@ -83,33 +57,33 @@
     100% { transform:scale(1.22); opacity:0; }
   }
   .logo {
-    width:128px; height:128px; border-radius:30px; display:block;
+    width:96px; height:96px; border-radius:24px; display:block;
     box-shadow:0 14px 44px rgba(0,200,160,.55);
     animation:floaty 4.5s ease-in-out infinite;
   }
   @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
   h1 {
     font-family:'Orbitron','Vazirmatn',sans-serif;
-    font-size:40px; font-weight:800; letter-spacing:4px; direction:ltr;
+    font-size:32px; font-weight:800; letter-spacing:3px; direction:ltr;
     background:linear-gradient(90deg,#fff,#6ee7c8 55%,#00c896);
     -webkit-background-clip:text; background-clip:text; color:transparent;
     margin-top:10px;
   }
-  .tagline { color:#b8e6da; font-size:16px; margin-top:6px; font-weight:300; }
+  .tagline { color:#b8e6da; font-size:14.5px; margin-top:4px; font-weight:300; }
   .version {
-    display:inline-block; margin-top:14px; padding:4px 14px; border-radius:999px;
+    display:inline-block; margin-top:11px; padding:3px 12px; border-radius:999px;
     background:rgba(0,200,160,.22); border:1px solid rgba(45,230,180,.5);
     color:#a7f3dd; font-size:13px; font-weight:600;
   }
-  .features { list-style:none; margin:24px 4px 6px; text-align:right; }
+  .features { list-style:none; margin:18px 2px 4px; text-align:right; }
   .features li {
     display:flex; align-items:center; gap:10px;
-    padding:10px 14px; margin-bottom:9px; border-radius:16px;
+    padding:8px 11px; margin-bottom:7px; border-radius:14px;
     background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09);
-    font-size:15px; color:#e2f5ee;
+    font-size:13.5px; color:#e2f5ee;
   }
   .features .ic {
-    flex:0 0 auto; width:30px; height:30px; border-radius:10px;
+    flex:0 0 auto; width:26px; height:26px; border-radius:10px;
     display:flex; align-items:center; justify-content:center;
     background:linear-gradient(140deg,#00a87a,#0088a8);
     box-shadow:0 4px 14px rgba(0,200,160,.5);
@@ -117,16 +91,16 @@
   .features svg { width:17px; height:17px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .dl {
     display:flex; align-items:center; justify-content:center; gap:10px;
-    margin-top:22px; padding:17px 20px; border-radius:20px;
+    margin-top:17px; padding:14px 18px; border-radius:17px;
     background:linear-gradient(90deg,#00a87a,#00c896 55%,#0088a8);
-    color:#fff; text-decoration:none; font-size:20px; font-weight:800;
+    color:#fff; text-decoration:none; font-size:17.5px; font-weight:800;
     box-shadow:0 14px 38px rgba(0,200,160,.55), inset 0 1px 0 rgba(255,255,255,.35);
     transition:transform .15s ease, box-shadow .15s ease;
   }
   .dl:hover, .dl:active { transform:translateY(-2px) scale(1.01); box-shadow:0 20px 48px rgba(0,200,160,.7), inset 0 1px 0 rgba(255,255,255,.35); }
   .dl svg { width:24px; height:24px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
   .meta { margin-top:12px; color:#7fb5a8; font-size:13px; }
-  .links { margin-top:22px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+  .links { margin-top:17px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
   .links a {
     display:inline-flex; align-items:center; gap:7px;
     padding:9px 16px; border-radius:999px; text-decoration:none;
@@ -136,7 +110,7 @@
   }
   .links a:hover { background:rgba(255,255,255,.13); }
   .links svg { width:16px; height:16px; fill:#7dd3fc; }
-  .foot { margin-top:24px; color:#5d8578; font-size:12px; direction:ltr; letter-spacing:1px; }
+  .foot { margin-top:18px; color:#5d8578; font-size:12px; direction:ltr; letter-spacing:1px; }
 </style>
 </head>
 <body>
@@ -176,117 +150,130 @@
 </div>
 
 <script>
-  // Storm sky: drifting clouds, rain, and lightning that strikes with flash + glow
+  // Storm sky: soft clouds, light rain, lightning. The CSS gradient underneath
+  // is a finished stormy sky on its own, so the page never looks broken.
   const c = document.getElementById('sky'), ctx = c.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W, H, drops = [], clouds = [], bolts = [], flash = 0, flashX = 0;
-  function cloudSprite(w, h, tone) {
-    const o = document.createElement('canvas'); o.width = w; o.height = h;
+  let W = 0, H = 0, drops = [], clouds = [], bolts = [], flashX = 0;
+  function cloudSprite(w, h) {
+    // Puffs stay well inside the sprite, so nothing gets clipped into a hard edge
+    const pad = h * .6, o = document.createElement('canvas');
+    o.width = w + pad*2; o.height = h + pad*2;
     const g = o.getContext('2d');
-    for (let i = 0; i < 26; i++) {
-      const x = w*.15 + Math.random()*w*.7, y = h*.3 + Math.random()*h*.45;
-      const r = h*(.18 + Math.random()*.3);
+    for (let i = 0; i < 30; i++) {
+      const x = pad + w*(.12 + Math.random()*.76), y = pad + h*(.3 + Math.random()*.4);
+      const r = h*(.22 + Math.random()*.28);
       const rg = g.createRadialGradient(x,y,0,x,y,r);
-      rg.addColorStop(0, 'rgba(' + tone + ',.55)');
-      rg.addColorStop(1, 'rgba(' + tone + ',0)');
+      rg.addColorStop(0, 'rgba(38,66,78,.34)');
+      rg.addColorStop(.6, 'rgba(24,48,60,.16)');
+      rg.addColorStop(1, 'rgba(24,48,60,0)');
       g.fillStyle = rg; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
     }
     return o;
   }
-  function resize() {
-    W = c.width = innerWidth; H = c.height = innerHeight;
-    const n = Math.min(150, Math.floor(W/7));
+  function resize(force) {
+    const w = innerWidth, h = innerHeight;
+    // Phones fire resize when the URL bar hides; rebuilding the whole sky for
+    // that made clouds jump, so small height-only changes are ignored.
+    if (!force && w === W && Math.abs(h - H) < 140) return;
+    W = w; H = h;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(110, Math.floor(W/6));
     drops = Array.from({length:n}, () => ({
-      x: Math.random()*(W+200)-100, y: Math.random()*H,
-      l: 10 + Math.random()*16, v: 9 + Math.random()*9, o: .08 + Math.random()*.25
+      x: Math.random()*(W+160)-80, y: Math.random()*H,
+      l: 9 + Math.random()*13, v: 8 + Math.random()*8, o: .06 + Math.random()*.18
     }));
     clouds = [];
-    const tones = ['10,26,34','14,36,44','8,20,28'];
-    for (let i = 0; i < 7; i++) {
-      const w = 380 + Math.random()*420, h = w*.36;
-      clouds.push({img: cloudSprite(w,h,tones[i%3]), x: Math.random()*(W+w)-w/2,
-        y: -h*.55 + Math.random()*H*.16, w, h, v: .12 + Math.random()*.3});
+    for (let i = 0; i < 6; i++) {
+      const cw = 300 + Math.random()*340, ch = cw*.34;
+      const img = cloudSprite(cw, ch);
+      clouds.push({img, x: Math.random()*(W+cw)-cw/2,
+        y: -ch*.9 + Math.random()*H*.14, w: img.width, h: img.height, v: .1 + Math.random()*.22});
     }
   }
-  addEventListener('resize', resize); resize();
+  addEventListener('resize', () => resize(false)); resize(true);
   function makeBolt(x, y, len, spread, depth) {
     const pts = [[x,y]]; let cx = x, cy = y;
-    const steps = 14 + Math.floor(Math.random()*10);
+    const steps = 16 + Math.floor(Math.random()*8);
     for (let i = 0; i < steps; i++) {
-      cy += len/steps * (.7 + Math.random()*.6);
+      cy += len/steps * (.75 + Math.random()*.5);
       cx += (Math.random()-.5) * spread;
+      cx = Math.max(8, Math.min(W-8, cx));
       pts.push([cx,cy]);
     }
     const branches = [];
-    if (depth > 0) for (let i = 2; i < pts.length-2; i++)
-      if (Math.random() < .32)
-        branches.push(makeBolt(pts[i][0], pts[i][1], len*(.25+Math.random()*.3), spread*1.5, depth-1));
+    if (depth > 0) for (let i = 3; i < pts.length-2; i++)
+      if (Math.random() < .3)
+        branches.push(makeBolt(pts[i][0], pts[i][1], len*(.22+Math.random()*.26), spread*1.4, depth-1));
     return {pts, branches};
   }
   function drawBolt(b, a, width) {
     ctx.beginPath();
     b.pts.forEach((p,i) => i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1]));
-    ctx.strokeStyle = 'rgba(120,255,215,' + (a*.45) + ')';
-    ctx.lineWidth = width*4.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
-    ctx.strokeStyle = 'rgba(190,255,235,' + (a*.8) + ')'; ctx.lineWidth = width*1.8; ctx.stroke();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(90,220,205,' + (a*.35) + ')'; ctx.lineWidth = width*5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(180,245,240,' + (a*.75) + ')'; ctx.lineWidth = width*2; ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,' + a + ')'; ctx.lineWidth = width; ctx.stroke();
-    for (const br of b.branches) drawBolt(br, a*.75, width*.6);
+    for (const br of b.branches) drawBolt(br, a*.7, width*.6);
   }
   function strike() {
-    const x = W*(.08 + Math.random()*.84);
-    flashX = x;
-    bolts.push({b: makeBolt(x, -10, H*(.55 + Math.random()*.4), 90, 2),
-      t0: performance.now(), dur: 260 + Math.random()*300, seed: Math.random()*10});
-    if (Math.random() < .35)
-      setTimeout(() => { const x2 = W*(.1+Math.random()*.8); flashX = x2;
-        bolts.push({b: makeBolt(x2,-10,H*(.4+Math.random()*.35),70,2),
-          t0: performance.now(), dur: 200+Math.random()*200, seed: Math.random()*10}); }, 120+Math.random()*250);
-    setTimeout(strike, 2200 + Math.random()*5200);
+    const x = W*(.12 + Math.random()*.76); flashX = x;
+    bolts.push({b: makeBolt(x, -6, H*(.5 + Math.random()*.35), Math.min(80, W*.22), 2),
+      t0: performance.now(), dur: 340 + Math.random()*280, seed: Math.random()*10});
+    if (Math.random() < .4)
+      setTimeout(() => { const x2 = W*(.12+Math.random()*.76); flashX = x2;
+        bolts.push({b: makeBolt(x2,-6,H*(.38+Math.random()*.3),Math.min(64,W*.18),2),
+          t0: performance.now(), dur: 260+Math.random()*200, seed: Math.random()*10}); }, 140+Math.random()*260);
+    setTimeout(strike, 2400 + Math.random()*4200);
   }
-  if (!reduced) setTimeout(strike, 700);
+  if (!reduced) setTimeout(strike, 500);
   (function draw(now) {
     ctx.clearRect(0,0,W,H);
-    // rain
-    ctx.lineWidth = 1; ctx.lineCap = 'round';
-    for (const d of drops) {
-      ctx.strokeStyle = 'rgba(160,220,215,' + d.o + ')';
-      ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l*.18, d.y + d.l); ctx.stroke();
-      if (!reduced) { d.y += d.v; d.x -= d.v*.18; }
-      if (d.y > H) { d.y = -20; d.x = Math.random()*(W+200); }
-    }
-    // clouds
     for (const cl of clouds) {
       ctx.drawImage(cl.img, cl.x, cl.y);
       if (!reduced) cl.x += cl.v;
-      if (cl.x > W + 60) cl.x = -cl.w - 60;
+      if (cl.x > W + 40) cl.x = -cl.w - 40;
     }
-    // lightning
-    flash = 0;
+    ctx.lineWidth = 1; ctx.lineCap = 'round';
+    for (const d of drops) {
+      ctx.strokeStyle = 'rgba(170,225,220,' + d.o + ')';
+      ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.l*.16, d.y + d.l); ctx.stroke();
+      if (!reduced) { d.y += d.v; d.x -= d.v*.16; }
+      if (d.y > H) { d.y = -20; d.x = Math.random()*(W+160); }
+    }
     bolts = bolts.filter(o => now - o.t0 < o.dur);
-    for (const o of bolts) {
+    let flash = 0;
+    const live = bolts.map(o => {
       const k = (now - o.t0) / o.dur;
-      const flicker = Math.abs(Math.sin((now-o.t0)*.09 + o.seed)) > .25 ? 1 : .25;
-      const a = Math.max(0, (1-k)) * flicker;
+      const flicker = Math.abs(Math.sin((now-o.t0)*.07 + o.seed)) > .2 ? 1 : .3;
+      const a = Math.max(0, 1-k) * flicker;
       flash = Math.max(flash, a);
-      ctx.save(); ctx.shadowColor = 'rgba(80,255,200,.9)'; ctx.shadowBlur = 26;
-      drawBolt(o.b, a, 2.2); ctx.restore();
-    }
+      return {o, a};
+    });
     if (flash > .01) {
-      const g = ctx.createRadialGradient(flashX, 0, 0, flashX, 0, Math.max(W,H)*.9);
-      g.addColorStop(0, 'rgba(190,255,235,' + (flash*.5) + ')');
-      g.addColorStop(.45, 'rgba(90,220,200,' + (flash*.18) + ')');
-      g.addColorStop(1, 'rgba(90,220,200,0)');
+      const g = ctx.createRadialGradient(flashX, 0, 0, flashX, 0, Math.max(W,H)*.95);
+      g.addColorStop(0, 'rgba(200,250,245,' + (flash*.42) + ')');
+      g.addColorStop(.45, 'rgba(100,215,205,' + (flash*.14) + ')');
+      g.addColorStop(1, 'rgba(100,215,205,0)');
       ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    }
+    for (const {o,a} of live) if (a > .01) {
+      ctx.save(); ctx.shadowColor = 'rgba(120,240,220,.9)'; ctx.shadowBlur = 18;
+      drawBolt(o.b, a, 2); ctx.restore();
     }
     requestAnimationFrame(draw);
   })(performance.now());
 
-  // Gentle 3D tilt
-  const card = document.getElementById('card');
-  addEventListener('pointermove', e => {
-    const x = (e.clientX / innerWidth - .5), y = (e.clientY / innerHeight - .5);
-    card.style.transform = 'rotateY(' + (x*7) + 'deg) rotateX(' + (-y*7) + 'deg)';
-  });
+  // Gentle tilt, mouse only; on a phone it just got in the way
+  if (matchMedia('(hover: hover)').matches) {
+    const card = document.getElementById('card');
+    addEventListener('pointermove', e => {
+      const x = (e.clientX / innerWidth - .5), y = (e.clientY / innerHeight - .5);
+      card.style.transform = 'rotateY(' + (x*6) + 'deg) rotateX(' + (-y*6) + 'deg)';
+    });
+  }
 </script>
 <script>
   // One-click APK download: fetch base64 parts, assemble, save as vexora.apk
