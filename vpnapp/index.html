@@ -152,11 +152,11 @@
       <li><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="#fff" stroke="none"/></svg></span><span class="ftext">تم‌های مختلف و ظاهر دلخواه</span></li>
     </ul>
 
-    <a class="dl" href="dl/vexora-1.64.apk" download="vexora-1.64.apk" id="dlBtn">
+    <a class="dl" href="https://drive.usercontent.google.com/download?id=1qSz69OnOcESrq5m3XlCGK15oR_A1yW8w&export=download&confirm=t" id="dlBtn">
       <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
       <span id="tDl">دانلود VEXORA</span>
     </a>
-    <a class="again" id="dlAgain" href="dl/vexora-1.64.apk" download="vexora-1.64.apk">دانلود شروع نشد؟ اینجا بزن</a>
+    <a class="again" id="dlAgain" href="https://drive.usercontent.google.com/download?id=1qSz69OnOcESrq5m3XlCGK15oR_A1yW8w&export=download&confirm=t">دانلود شروع نشد؟ اینجا بزن</a>
     <p class="meta" id="tMeta">اندروید ۷ به بالا &nbsp;•&nbsp; حدود ۲۵ مگابایت &nbsp;•&nbsp; نصب مستقیم</p>
 
     <div class="links">
@@ -333,139 +333,18 @@
   setLang((() => { try { return localStorage.getItem('vexora-lang') || 'fa'; } catch (e) { return 'fa'; } })());
 </script>
 <script>
-  // One-click APK download. Each base64 part is decoded the moment it arrives,
-  // so a phone never holds the whole base64 text, the whole binary string and
-  // the whole byte array at the same time. Parts retry on their own, and the
-  // finished file has to match version.json before it's offered.
+  // Direct download: the button is a plain link to the APK on Google Drive
+  // (file "vexora.apk"; future releases replace that same Drive file so this
+  // link never changes). Chrome runs the download natively from the tap —
+  // no in-page assembly, no service worker. This handler only reflects the
+  // tap in the button text; it never prevents the navigation.
   const btn = document.getElementById('dlBtn');
   const dlText = document.getElementById('tDl');
   const again = document.getElementById('dlAgain');
-  let lastUrl = null;
-
-  async function fetchText(url, tries) {
-    let err;
-    for (let k = 0; k < (tries || 3); k++) {
-      try {
-        const ctl = window.AbortController ? new AbortController() : null;
-        const t = ctl ? setTimeout(() => ctl.abort(), 90000) : 0;
-        const r = await fetch(url, ctl ? {signal: ctl.signal} : undefined);
-        if (t) clearTimeout(t);
-        if (!r.ok) throw new Error('http ' + r.status);
-        return await r.text();
-      } catch (e) {
-        err = e;
-        await new Promise(res => setTimeout(res, 800 * (k + 1)));
-      }
-    }
-    throw err;
-  }
-
-  function decodePart(b64) {
-    const bin = atob(b64.replace(/\s+/g, ''));
-    const out = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-    return out;
-  }
-
-
-  // Direct download: the button is a plain link to dl/vexora-1.64.apk and
-  // the service worker answers that navigation with the streamed APK, so
-  // Chrome itself runs the download from the tap. The worker must control
-  // this page before the tap; on a first visit it does not yet, which is
-  // why the previous version silently fell back to the slow blob path.
-  // So: register with no HTTP cache, and if this page is still uncontrolled
-  // once the worker is ready, reload once (cache-busted) so the tap is a
-  // real navigation the worker intercepts.
-  // NOTE for future releases: update this filename with the version label.
-  const DL_NAME = 'vexora-1.64.apk';
-  let swReady = null;
-  if ('serviceWorker' in navigator) {
-    swReady = navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'})
-      .then(() => navigator.serviceWorker.ready).catch(() => null);
-    if (!navigator.serviceWorker.controller) {
-      swReady.then(() => {
-        if (!navigator.serviceWorker.controller &&
-            !(()=>{try{return sessionStorage.getItem('vexora-sw-reloaded')}catch(e){return '1'}})()) {
-          try{sessionStorage.setItem('vexora-sw-reloaded','1')}catch(e){}
-          location.replace(location.pathname + '?v=' + Date.now());
-        }
-      });
-    }
-  }
-
-  btn.addEventListener('click', async e => {
-    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-      // Let the plain link navigate; the worker streams the APK and Chrome
-      // shows its own download. Just reflect it in the button.
-      dlText.textContent = T.started;
-      again.style.display = 'block';
-      setTimeout(() => { dlText.textContent = T.dl; }, 6000);
-      return;
-    }
-    e.preventDefault();
-    if (dlBusy) return; dlBusy = true;
-    again.style.display = 'none';
-    dlText.textContent = T.preparing;
-    try {
-      if (swReady) {
-        // Wait properly for control instead of giving up after 2.5s and
-        // silently assembling a blob for minutes.
-        const controlled = await Promise.race([
-          new Promise(res => {
-            if (navigator.serviceWorker.controller) return res(true);
-            navigator.serviceWorker.addEventListener('controllerchange',
-              () => res(true), {once: true});
-          }),
-          new Promise(res => setTimeout(() => res(false), 8000))
-        ]);
-        if (controlled || navigator.serviceWorker.controller) {
-          again.style.display = 'block';
-          dlText.textContent = T.started;
-          location.href = 'dl/' + DL_NAME;
-          setTimeout(() => { dlBusy = false; dlText.textContent = T.dl; }, 6000);
-          return;
-        }
-        // Still uncontrolled: reload cache-busted so the next tap is direct.
-        try{sessionStorage.removeItem('vexora-sw-reloaded')}catch(e){}
-        location.replace(location.pathname + '?v=' + Date.now());
-        return;
-      }
-      // version.json decides what the current release is, so a cached page
-      // can't hand out an old or half-updated file.
-      let meta = null;
-      try { meta = JSON.parse(await fetchText('version.json?v=' + Date.now(), 2)); } catch (e) {}
-      const parts = (meta && meta.parts) || 24;
-      const prefix = (meta && meta.partPrefix) || 'vexora.apk.b64.';
-      const tag = meta ? '?v=' + encodeURIComponent(meta.sha256 || meta.versionName || '') : '';
-      const pieces = [];
-      let size = 0;
-      for (let i = 0; i < parts; i++) {
-        dlText.textContent = T.downloading(Math.round(i / parts * 100));
-        const piece = decodePart(await fetchText(prefix + i + tag));
-        pieces.push(piece); size += piece.length;
-      }
-      dlText.textContent = T.verifying || T.preparing;
-      if (meta && meta.size && size !== meta.size) throw new Error('size');
-      const blob = new Blob(pieces, {type:'application/vnd.android.package-archive'});
-      pieces.length = 0;
-      if (meta && meta.sha256 && window.crypto && crypto.subtle && blob.arrayBuffer) {
-        const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
-        const hex = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2,'0')).join('');
-        if (hex !== meta.sha256) throw new Error('sha256');
-      }
-      if (lastUrl) URL.revokeObjectURL(lastUrl);
-      lastUrl = URL.createObjectURL(blob);
-      const name = 'vexora' + (meta && meta.versionName ? '-' + meta.versionName : '') + '.apk';
-      again.href = lastUrl; again.download = name; again.style.display = 'block';
-      const a = document.createElement('a');
-      a.href = lastUrl; a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      dlText.textContent = T.done;
-    } catch (err) {
-      dlText.textContent = T.error;
-      setTimeout(() => { dlText.textContent = T.dl; }, 9000);
-    }
-    setTimeout(() => { dlBusy = false; }, 3500);
+  btn.addEventListener('click', () => {
+    dlText.textContent = T.started;
+    again.style.display = 'block';
+    setTimeout(() => { dlText.textContent = T.dl; }, 6000);
   });
 </script>
 </body>
